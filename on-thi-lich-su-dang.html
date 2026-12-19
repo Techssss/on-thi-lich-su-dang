@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ôn thi Lịch sử Đảng</title>
+<style>
+  :root{
+    color-scheme:light;
+    --ink:#25243d;--muted:#55546d;--green:#3433a2;--forest:#27246a;
+    --line:#dcd8ea;--paper:#fffdf8;--soft:#eeebff;--ground:#f7f4ed;
+    --lime:#fde293;--display:"Palatino Linotype",Cambria,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+  [hidden]{display:none!important}
+  main{max-width:1220px;margin:auto;padding:clamp(16px,3vw,38px) clamp(14px,4vw,38px) 40px}
+  .masthead{
+    display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;
+    gap:clamp(22px,5vw,72px);background:var(--forest);color:var(--paper);
+    border-radius:16px;padding:clamp(20px,3vw,39px)
+  }
+  h1{font-family:var(--display);font-size:clamp(2.25rem,4.5vw,4.3rem);font-weight:400;line-height:1;letter-spacing:-.035em;margin:0 0 10px}
+  .masthead p{max-width:40ch;color:#e4e0ff;margin:0}
+  p{margin:0 0 12px}
+  .timeline{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .timeline li{position:relative}
+  .timeline li:not(:last-child)::after{content:"";position:absolute;top:8px;left:6px;right:-6px;height:1px;background:#a4a0db;pointer-events:none}
+  .moment{
+    display:flex;flex-direction:column;align-items:flex-start;gap:5px;width:100%;
+    color:var(--paper);background:none;border:0;border-radius:0;padding:0 8px 0 0;text-align:left
+  }
+  .moment::before{content:"";position:relative;z-index:1;width:13px;height:13px;border:1px solid var(--lime);border-radius:50%;background:var(--forest);margin:2px 0 8px}
+  .moment:hover,.moment[aria-current=true]{background:none;color:var(--lime)}
+  .moment:hover::before,.moment[aria-current=true]::before{background:var(--lime)}
+  .moment strong{font:400 clamp(1.3rem,2.9vw,2.25rem)/1 var(--display);font-variant-numeric:lining-nums tabular-nums}
+  .moment span{color:#e4e0ff;font-size:.81rem;line-height:1.3}
+  .workspace{display:grid;grid-template-columns:235px minmax(0,1fr);gap:clamp(20px,3.7vw,53px);margin-top:28px;align-items:start}
+  .navigation{min-width:0}
+  .navigation h2{font-size:.9rem;margin:11px 12px 12px;color:var(--muted)}
+  .chapter-choice{
+    display:block;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:11px;
+    padding:11px 12px;margin:0 0 4px;font-weight:675
+  }
+  .chapter-choice[aria-current=true]{background:var(--soft);border-color:#aaa3df;color:var(--forest)}
+  .chapter-choice span{display:block}
+  .ordinal{font-size:.78rem;color:var(--muted);font-weight:550}
+  .reading{min-width:0}
+  .muted,.source{color:var(--muted)}
+  .views{display:flex;gap:5px;border-bottom:1px solid var(--line);margin-bottom:12px}
+  .views button{background:none;border:none;border-radius:7px 7px 0 0;padding:9px 12px;font-weight:650}
+  .views button:hover{background:var(--soft)}
+  .views button[aria-pressed=true]{color:var(--green);box-shadow:inset 0 -3px var(--green);background:var(--soft)}
+  .study{border:1px solid var(--line);border-radius:15px;background:var(--paper);overflow:hidden}
+  .study-head{background:#f9edc8;padding:clamp(15px,3vw,25px)}
+  .study-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.86rem;color:#5c4a2d;margin-bottom:5px}
+  .study h2{font:400 clamp(1.55rem,3.3vw,2.65rem)/1.14 var(--display);letter-spacing:-.025em;margin:0;text-wrap:balance}
+  .study-content{padding:clamp(15px,3vw,25px);max-width:77ch}
+  .study-content ul{list-style:none;padding:0;margin:0 0 16px}
+  .study-content li{padding:0 0 0 16px;position:relative}
+  .study-content li::before{content:"";position:absolute;left:0;top:.73em;width:6px;height:6px;background:var(--green);border-radius:50%}
+  .study-content li+li{margin-top:9px}
+  .study-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+  .primary{background:var(--green);border-color:var(--green);color:white;font-weight:700}
+  .primary:hover{background:var(--forest)}
+  .study h3{font-size:1.12rem;line-height:1.4;margin:0 0 12px}
+  .options{display:grid;gap:7px}
+  .options button{width:100%;text-align:left;display:flex;gap:9px;align-items:baseline;line-height:1.45}
+  .letter{min-width:1.1em;color:var(--green);font-weight:750}
+  .options button.correct{background:#e9f3df;border-color:#557844;color:#29441e}
+  .options button.incorrect{background:#fbe8e6;border-color:#a34749;color:#782e37}
+  .options button:disabled{cursor:default}
+  .feedback:not(:empty){margin:12px 0 0;padding:9px 11px;background:var(--soft);border-radius:8px}
+  .study-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:11px clamp(15px,3vw,25px);border-top:1px solid var(--line)}
+  .study-footer button{font-size:.88rem}
+  .study-footer button:disabled{opacity:.55;cursor:default}
+  .study-source{margin:0;font-size:.81rem;color:var(--muted)}
+  .study-source a{color:var(--green);text-underline-offset:3px}
+  .full-controls,.slide-actions,.slide-navigation{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+  .full-controls{margin-bottom:12px}
+  .reader-search{flex:1 1 230px}
+  .reader-search-results{max-height:min(50vh,330px);overflow:auto;margin:0 0 12px;padding:0 4px 0 0;list-style:none}
+  .reader-search-results li+li{margin-top:5px}
+  .reader-result{width:100%;text-align:left;line-height:1.4}
+  .reader-result small{display:block;color:var(--muted);margin-top:3px}
+  .slide-page{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:clamp(12px,2.5vw,22px)}
+  .slide-navigation{margin-bottom:10px}
+  .slide-navigation input{flex:0 0 65px;width:65px}
+  .slide-navigation .of-total{font-variant-numeric:tabular-nums;color:var(--muted);margin-right:auto}
+  .slide-navigation button:disabled{opacity:.55;cursor:default}
+  .slide-title{font:400 clamp(1.15rem,2.3vw,1.7rem)/1.25 var(--display);margin:0 0 11px;overflow-wrap:anywhere}
+  .slide-image{display:block;width:100%;height:auto;aspect-ratio:1800 / 1012;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:7px}
+  .slide-actions{margin:10px 0 13px}
+  .slide-actions a,.reader-copy a{color:var(--green);text-underline-offset:3px}
+  .slide-recall{background:var(--soft);padding:16px;border-radius:9px}
+  .reader-copy{border-top:1px solid var(--line);margin-top:8px;overflow-wrap:anywhere}
+  .reader-copy summary{padding:8px 0;font-weight:650}
+  .reader-copy summary::before{content:"";width:6px;height:6px;transform:rotate(-45deg);border-right:1.5px solid var(--green);border-bottom:1.5px solid var(--green);align-self:center}
+  .reader-copy[open] summary::before{transform:rotate(45deg)}
+  .reader-copy p,.reader-copy ul{white-space:pre-wrap}
+  .reader-copy audio,.reader-copy video{display:block;max-width:100%;margin-bottom:8px}
+  .tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 15px}
+  input,button,summary{font:inherit}
+  input,button{border:1px solid var(--line);border-radius:9px;background:var(--paper);padding:9px 12px;color:var(--ink)}
+  input{flex:1 1 205px;min-width:0;caret-color:var(--green)}
+  input::placeholder{color:var(--muted)}
+  button,summary{cursor:pointer}
+  button:hover,summary:hover{background:var(--soft)}
+  #recall{border-color:var(--green);color:var(--green);font-weight:700}
+  button[aria-pressed=true]{color:var(--paper);background:var(--green);border-color:var(--green)}
+  #recall[aria-pressed=true]{color:var(--paper)}
+  :focus-visible{outline:2px solid #5d59c3;outline-offset:3px}
+  .moment:focus-visible{outline-color:var(--lime)}
+  ::selection{background:var(--lime);color:var(--forest)}
+  .status{font-size:.9rem;margin-bottom:10px}
+  details>summary{list-style:none;display:flex;gap:11px;align-items:baseline}
+  summary::-webkit-details-marker{display:none}
+  .chapter{border:1px solid var(--line);border-radius:14px;background:var(--paper);margin-bottom:12px}
+  .chapter>summary{padding:22px 24px 14px;border-radius:13px}
+  .chapter>summary span{display:block}
+  .name{font:400 clamp(1.55rem,3vw,2.45rem)/1.12 var(--display);letter-spacing:-.025em;text-wrap:balance}
+  .scope{color:var(--muted);font-size:.83rem;margin-bottom:4px}
+  .chapter-body{padding:0 24px 20px}
+  .route{background:var(--soft);color:var(--forest);border-radius:8px;padding:9px 12px;margin:0 0 14px;font-size:.91rem;font-weight:640}
+  .branch{position:relative;padding-left:16px;margin-left:6px}
+  .branch::before{content:"";position:absolute;inset:0 auto 22px 0;border-left:1px solid #a9baac}
+  .topic{position:relative;border-bottom:1px solid var(--line)}
+  .topic:last-child{border-bottom:0}
+  .topic::before{content:"";position:absolute;top:22px;left:-16px;width:23px;border-top:1px solid #a9baac}
+  .topic>summary{position:relative;padding:10px 9px 10px 19px;border-radius:6px;font-weight:675}
+  .topic>summary::before{
+    content:"";position:absolute;left:3px;top:19px;width:7px;height:7px;
+    border:1px solid var(--green);background:var(--paper);border-radius:50%
+  }
+  .topic>summary::after,.chapter>summary::after{
+    content:"";align-self:center;flex:none;width:7px;height:7px;margin-left:auto;
+    border-right:1.5px solid var(--green);border-bottom:1.5px solid var(--green);transform:rotate(45deg)
+  }
+  .topic[open]>summary,.chapter>summary:hover{background:var(--soft)}
+  .topic[open]>summary::before{background:var(--green)}
+  details[open]>summary::after{transform:rotate(225deg)}
+  .topic-body{max-width:74ch;padding:12px 9px 14px 15px}
+  .topic-body ul{padding-left:20px;margin:0 0 12px}
+  .topic-body li+li{margin-top:6px}
+  .topic-body li::marker{color:var(--green)}
+  .cue{border-left:1px solid #5e9078;padding-left:10px;font-weight:620}
+  .review{background:var(--soft)}
+  .review:not([hidden]){margin:0 0 9px}
+  .source,footer{font-size:.87rem}
+  .source a{color:var(--green);text-underline-offset:3px}
+  footer{margin-top:13px;color:var(--muted)}
+  .recall .route{display:none}
+  .single-chapter .chapter:not([open]){display:none}
+  .single-chapter .chapter>summary{cursor:default;pointer-events:none}
+  .single-chapter .chapter>summary::after{display:none}
+  @media(max-width:850px){
+    .workspace{grid-template-columns:186px minmax(0,1fr);gap:18px}
+    .chapter>summary{padding:17px 16px 12px}
+    .chapter-body{padding:0 16px 15px}
+  }
+  @media(max-width:650px){
+    .masthead,.workspace{grid-template-columns:1fr}
+    .workspace{gap:13px;margin-top:15px}
+    .masthead{gap:17px}
+    .navigation h2{margin:0 4px 5px}
+    #chapter-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+    .chapter-choice{padding:7px 9px;margin:0;font-size:.84rem;line-height:1.35}
+    .ordinal{font-size:.72rem}
+    .tools{gap:6px;margin-bottom:10px}
+    .tools input{flex-basis:100%}
+    .tools button{font-size:.86rem;padding:6px 9px}
+  }
+</style>
+<main>
+  <header class="masthead">
+    <div>
+      <h1>Ôn thi<br>Lịch sử Đảng</h1>
+      <p>Đọc một nhánh, che ý chính, rồi trả lời ngay.</p>
+    </div>
+    <ol class="timeline" aria-label="Mốc chính của các chương">
+      <li><button class="moment" type="button" data-chapter="1"><strong>1930</strong><span>Thành lập Đảng</span></button></li>
+      <li><button class="moment" type="button" data-chapter="2"><strong>1945</strong><span>Bảo vệ chính quyền</span></button></li>
+      <li><button class="moment" type="button" data-chapter="3"><strong>1975</strong><span>Giải phóng miền Nam</span></button></li>
+      <li><button class="moment" type="button" data-chapter="3" data-topic="2"><strong>1986</strong><span>Đổi mới</span></button></li>
+    </ol>
+  </header>
+  <div class="workspace">
+    <nav class="navigation" aria-labelledby="navigation-label">
+      <h2 id="navigation-label">Chọn chương</h2>
+      <div id="chapter-nav"></div>
+    </nav>
+    <div class="reading">
+      <div class="views" aria-label="Chế độ học">
+        <button id="study-view" type="button" aria-pressed="true">Học &amp; thử ngay</button>
+        <button id="tree-view" type="button" aria-pressed="false">Sơ đồ cây</button>
+        <button id="full-view" type="button" aria-pressed="false">Slide đầy đủ</button>
+      </div>
+      <section class="study" id="study" aria-labelledby="study-title">
+        <header class="study-head">
+          <div class="study-meta"><span id="study-position"></span><span id="study-progress" role="status"></span></div>
+          <h2 id="study-title" tabindex="-1"></h2>
+        </header>
+        <div class="study-content">
+          <div id="study-notes">
+            <ul id="study-points"></ul>
+            <button class="primary" id="start-quiz" type="button">Che bài và thử ngay</button>
+          </div>
+          <div id="study-quiz" hidden>
+            <h3 id="question" tabindex="-1"></h3>
+            <div class="options" id="options" aria-labelledby="question"></div>
+            <p class="feedback" id="feedback" role="status"></p>
+            <div class="study-actions">
+              <button id="retry" type="button" hidden>Làm lại</button>
+              <button id="read-again" type="button">Xem lại ý chính</button>
+            </div>
+          </div>
+        </div>
+        <div class="study-footer">
+          <button id="previous" type="button">Nhánh trước</button>
+          <p class="study-source" id="study-source"></p>
+          <button id="next" type="button">Nhánh sau</button>
+        </div>
+      </section>
+      <div id="tree-view-content" hidden>
+      <div class="tools">
+        <input id="search" type="search" placeholder="Tìm mốc, văn kiện, sự kiện…" aria-label="Tìm trong cây kiến thức">
+        <button id="recall" type="button" aria-pressed="false">Tự nhớ</button>
+        <button id="collapse" type="button">Gấp các nhánh</button>
+      </div>
+      <p id="status" class="status muted" role="status" hidden></p>
+      <section id="tree" class="single-chapter" aria-label="Cây kiến thức"></section>
+      </div>
+      <section id="full-reader" aria-label="Đọc từng slide gốc" hidden>
+        <div class="full-controls">
+          <input class="reader-search" id="reader-search" type="search" placeholder="Tìm chữ trong cả 323 slide…" aria-label="Tìm trong toàn bộ văn bản và ghi chú slide">
+        </div>
+        <p class="status muted" id="reader-status" role="status" hidden></p>
+        <ul class="reader-search-results" id="reader-results" aria-label="Kết quả tìm slide" hidden></ul>
+        <article class="slide-page">
+          <div class="slide-navigation">
+            <button id="slide-prev" type="button">Slide trước</button>
+            <label for="slide-number">Trang</label>
+            <input id="slide-number" type="number" min="1" step="1" inputmode="numeric">
+            <span class="of-total" id="slide-total"></span>
+            <button id="slide-next" type="button">Slide sau</button>
+          </div>
+          <h2 class="slide-title" id="slide-title" tabindex="-1"></h2>
+          <p class="slide-recall" id="slide-recall" hidden>Nhìn tên slide và thử nói lại từng ý hoặc vẽ lại sơ đồ trước khi mở ra.</p>
+          <div id="slide-visual">
+            <img class="slide-image" id="slide-image" alt="">
+            <p id="slide-image-error" hidden>Ảnh slide chưa mở được. Bạn có thể xem trong PowerPoint gốc ở dưới.</p>
+          </div>
+          <div class="slide-actions">
+            <button id="slide-hide" type="button" aria-pressed="false">Che để tự nhớ</button>
+            <a id="slide-zoom" target="_blank" rel="noopener">Mở ảnh lớn</a>
+            <a id="slide-original">Mở PowerPoint gốc</a>
+          </div>
+          <details class="reader-copy" id="slide-text-panel">
+            <summary>Văn bản trên slide</summary>
+            <div id="slide-text"></div>
+          </details>
+          <details class="reader-copy" id="slide-notes-panel" hidden>
+            <summary>Ghi chú thuyết trình</summary>
+            <div id="slide-notes"></div>
+          </details>
+          <details class="reader-copy" id="slide-extras-panel" hidden>
+            <summary>Tệp và liên kết đính kèm</summary>
+            <div id="slide-extras"></div>
+          </details>
+        </article>
+      </section>
+      <footer>Số slide tính từ bìa của từng tệp.</footer>
+    </div>
+  </div>
+  <noscript>Bật JavaScript trong trình duyệt để mở cây kiến thức.</noscript>
+</main>
+<script src="slide-day-du/du-lieu.js"></script>
+<script>
+const chapters = [
+  {
+    label: "Nhập môn", title: "Học môn này để hiểu gì?", file: "Chuong nhap mon.pptx",
+    route: "Nghiên cứu cái gì → để làm gì → nghiên cứu thế nào",
+    topics: [
+      ["Đối tượng nghiên cứu", "4–13", "Nêu bốn mặt cần nghiên cứu khi học Lịch sử Đảng.",
+        "Đối tượng chung là sự ra đời, phát triển và hoạt động lãnh đạo của Đảng qua các thời kỳ.",
+        "Bốn mặt cần xem là sự kiện lịch sử, cương lĩnh và đường lối, cách tổ chức thực hiện, hệ thống tổ chức và công tác xây dựng Đảng."],
+      ["Chức năng và nhiệm vụ", "14–15", "Gọi tên ba chức năng và bốn nhiệm vụ.",
+        "Ba chức năng là nhận thức, giáo dục, nhận biết và dự báo.",
+        "Bốn nhiệm vụ là trình bày có hệ thống cương lĩnh và đường lối, tái hiện tiến trình lịch sử, tổng kết kinh nghiệm, làm rõ vai trò và sức chiến đấu của tổ chức Đảng."],
+      ["Phương pháp lịch sử và phương pháp logic", "16–17", "Lấy Cách mạng tháng Tám làm ví dụ để phân biệt hai phương pháp.",
+        "Phương pháp lịch sử hỏi sự kiện diễn ra thế nào trong bối cảnh và thứ tự cụ thể. Ví dụ, lần theo quá trình từ Hội nghị Trung ương 8 đến Tổng khởi nghĩa.",
+        "Phương pháp logic hỏi các sự kiện liên hệ ra sao. Ví dụ, giải thích cách quá trình chuẩn bị lực lượng kết hợp với thời cơ tháng 8/1945."]
+    ]
+  },
+  {
+    label: "Chương 1 · 1930–1945", title: "Thành lập Đảng và giành chính quyền", file: "chuong 1-LSD.pptx",
+    route: "Tìm đường cứu nước → thành lập Đảng → chuyển hướng → Tổng khởi nghĩa",
+    topics: [
+      ["Bối cảnh trước khi có Đảng", "3–21", "Vì sao xuất hiện yêu cầu tìm con đường cứu nước mới?",
+        "Trong nước, thực dân Pháp đặt ách cai trị. Mâu thuẫn giữa dân tộc Việt Nam với thực dân xâm lược và giữa nông dân với địa chủ phong kiến trở nên nổi bật.",
+        "Phong trào Cần Vương, Yên Thế, Đông Du và Duy Tân thể hiện tinh thần yêu nước nhưng chưa giành được độc lập. Nhớ Phan Bội Châu gắn với Đông Du, Phan Châu Trinh gắn với cải cách.",
+        "Bối cảnh quốc tế gồm sự phát triển của chủ nghĩa đế quốc, ảnh hưởng của Cách mạng Tháng Mười Nga (1917) và Quốc tế Cộng sản (1919)."],
+      ["Nguyễn Ái Quốc chuẩn bị thành lập Đảng", "22–31", "Kể cách Nguyễn Ái Quốc chuẩn bị về tư tưởng, chính trị và tổ chức.",
+        "Năm 1911, Nguyễn Tất Thành ra đi tìm đường cứu nước. Nguyễn Ái Quốc tiếp nhận và truyền bá chủ nghĩa Mác–Lênin, vận dụng vào vấn đề giải phóng dân tộc.",
+        "Tháng 6/1925, thành lập Hội Việt Nam Cách mạng Thanh niên. Hội đào tạo cán bộ, truyền bá lý luận qua báo Thanh Niên và gắn hoạt động với phong trào trong nước.",
+        "Bãi công Ba Son năm 1925 và phong trào vô sản hóa 1928–1929 giúp hiểu sự phát triển của phong trào công nhân và sự gắn kết với phong trào yêu nước."],
+      ["Hội nghị hợp nhất và ý nghĩa thành lập Đảng", "32–51", "Ba tổ chức cộng sản là gì? Ba nhân tố dẫn đến sự ra đời của Đảng là gì?",
+        "Năm 1929 lần lượt xuất hiện Đông Dương Cộng sản Đảng, An Nam Cộng sản Đảng và Đông Dương Cộng sản Liên đoàn. Yêu cầu thống nhất đặt ra vì các tổ chức hoạt động riêng rẽ.",
+        "Đầu năm 1930, Nguyễn Ái Quốc chủ trì hội nghị tại Hương Cảng, hợp nhất Đông Dương Cộng sản Đảng và An Nam Cộng sản Đảng. Đông Dương Cộng sản Liên đoàn gia nhập sau. Ngày kỷ niệm thành lập Đảng là 3/2.",
+        "Hội nghị đặt tên Đảng Cộng sản Việt Nam và thông qua các văn kiện vắn tắt. Ba nhân tố ra đời là chủ nghĩa Mác–Lênin, phong trào công nhân và phong trào yêu nước."],
+      ["Cương lĩnh chính trị đầu tiên", "40–47", "Nêu phương hướng, nhiệm vụ ưu tiên, lực lượng và người lãnh đạo.",
+        "Phương hướng là làm cách mạng tư sản dân quyền và cách mạng ruộng đất để đi tới xã hội cộng sản. Mục tiêu trước hết là độc lập dân tộc, gắn với chống đế quốc Pháp và phong kiến.",
+        "Công nhân và nông dân là nền tảng. Chủ trương tập hợp thêm tiểu tư sản, trí thức, trung nông và tranh thủ hoặc trung lập hóa những bộ phận chưa lộ rõ mặt phản cách mạng.",
+        "Đảng lãnh đạo. Cách mạng Việt Nam gắn với phong trào cách mạng thế giới và các dân tộc bị áp bức."],
+      ["1930–1935 · Xô viết Nghệ–Tĩnh và khôi phục phong trào", "52–68", "Xô viết Nghệ–Tĩnh thuộc cao trào nào? Đại hội I đề ra ba nhiệm vụ gì?",
+        "Cao trào 1930–1931 phát triển trong khủng hoảng kinh tế và đàn áp thuộc địa. Nghệ An, Hà Tĩnh là nơi phong trào lên cao và hình thành chính quyền Xô viết ở một số địa phương.",
+        "Các chính quyền này thực hiện một số quyền dân chủ, chia lại ruộng đất công, giảm tô và xóa bỏ một số thứ thuế. Cao trào thể hiện sức huy động của liên minh công–nông.",
+        "Giai đoạn 1932–1935 tập trung khôi phục tổ chức và phong trào. Đại hội I ở Ma Cao (3/1935) đặt ba việc là củng cố Đảng, thu phục quần chúng và lãnh đạo chống chiến tranh đế quốc."],
+      ["So sánh Cương lĩnh đầu tiên và Luận cương tháng 10/1930", "56–65", "So sánh theo hai trục: nhiệm vụ ưu tiên và cách tập hợp lực lượng.",
+        "Điểm chung là chống đế quốc và phong kiến, dựa vào phong trào công–nông, đặt cách mạng dưới sự lãnh đạo của Đảng.",
+        "Cương lĩnh đầu tiên nhấn mạnh độc lập dân tộc và chủ trương tập hợp lực lượng rộng. Luận cương do Trần Phú soạn thảo nhấn mạnh vấn đề ruộng đất và xác định công nhân, nông dân là hai động lực chính.",
+        "Hạn chế của Luận cương theo slide là chưa đặt chống đế quốc lên hàng đầu và chưa đánh giá đầy đủ khả năng tham gia của các tầng lớp ngoài công–nông."],
+      ["1936–1939 · Phong trào dân chủ", "69–79", "Nêu đối tượng trước mắt, khẩu hiệu và các hình thức đấu tranh.",
+        "Chủ nghĩa phát xít và nguy cơ chiến tranh gia tăng. Đối tượng trước mắt ở Đông Dương là bộ phận phản động thuộc địa và tay sai.",
+        "Nhiệm vụ trước mắt là chống phát xít, chống chiến tranh, đòi tự do, dân chủ, cơm áo, hòa bình. Mặt trận tập hợp lực lượng rộng.",
+        "Đấu tranh công khai, bán công khai, hợp pháp, bán hợp pháp qua mít tinh, báo chí và nghị trường. Nhớ đây là mục tiêu trước mắt của giai đoạn."],
+      ["1939–1941 · Chuyển hướng sang giải phóng dân tộc", "80–92, 99–100", "Hội nghị Trung ương 8 quyết định ba việc trọng tâm nào?",
+        "Chiến tranh thế giới thứ hai bùng nổ. Hội nghị tháng 11/1939 chuyển trọng tâm sang giải phóng dân tộc. Nhật vào Đông Dương năm 1940 làm tình hình thay đổi thêm.",
+        "Hội nghị Trung ương 8 (5/1941) hoàn chỉnh chuyển hướng bằng ba việc: đặt giải phóng dân tộc lên hàng đầu, thành lập Mặt trận Việt Minh và xúc tiến chuẩn bị khởi nghĩa.",
+        "Điều chỉnh yêu cầu ruộng đất cho phù hợp mục tiêu trước mắt. Việt Minh tổ chức các hội cứu quốc để tập hợp nhiều tầng lớp."],
+      ["1944–1945 · Chuẩn bị, thời cơ, Tổng khởi nghĩa", "93–116", "Vì sao tháng 3 phát động cao trào còn tháng 8 phát động tổng khởi nghĩa?",
+        "22/12/1944, thành lập Đội Việt Nam Tuyên truyền Giải phóng quân. Sau khi Nhật đảo chính Pháp ngày 9/3/1945, chỉ thị “Nhật–Pháp bắn nhau và hành động của chúng ta” xác định Nhật là kẻ thù chính và phát động cao trào kháng Nhật.",
+        "Tháng 8/1945, Nhật đầu hàng Đồng minh, bộ máy cai trị suy yếu trong khi lực lượng cách mạng đã chuẩn bị. Trung ương quyết định phát động Tổng khởi nghĩa trên cả nước.",
+        "19/8 thắng lợi ở Hà Nội, 23/8 ở Huế, 25/8 ở Sài Gòn. Ngày 2/9/1945, Tuyên ngôn Độc lập khai sinh nước Việt Nam Dân chủ Cộng hòa.",
+        "Khi giải thích thắng lợi, gắn chuẩn bị lâu dài, đoàn kết toàn dân và sự lãnh đạo với khả năng nhận đúng thời cơ. Khi nói ý nghĩa, nêu giành chính quyền và mở ra thời kỳ độc lập."]
+    ]
+  },
+  {
+    label: "Chương 2 · 1945–1975", title: "Bảo vệ chính quyền và hai cuộc kháng chiến", file: "chuong 2 - LSD.pptx",
+    route: "Giữ chính quyền → kháng chiến chống Pháp → cách mạng hai miền → thống nhất",
+    topics: [
+      ["1945–1946 · Kháng chiến kiến quốc", "3–14, 24–28", "Nêu bốn nhiệm vụ và ghép mỗi nhiệm vụ với một việc làm.",
+        "Chính quyền mới đối diện nạn đói, nạn mù chữ, khó khăn tài chính và nhiều lực lượng đối địch. Chỉ thị Kháng chiến kiến quốc (25/11/1945) nêu “Dân tộc trên hết, Tổ quốc trên hết” và xác định thực dân Pháp là kẻ thù chính.",
+        "Bốn nhiệm vụ là củng cố chính quyền, chống thực dân Pháp xâm lược, bài trừ nội phản, cải thiện đời sống nhân dân.",
+        "Biện pháp tiêu biểu gồm Tổng tuyển cử 6/1/1946, Hiến pháp 1946, tăng gia sản xuất, hũ gạo tiết kiệm, Tuần lễ Vàng và chống nạn mù chữ."],
+      ["1945–1946 · Hai bước hòa hoãn", "15–23, 26–32", "Hòa hoãn với ai trước, với ai sau? Mục đích chung là gì?",
+        "Từ 9/1945 đến đầu 3/1946, hòa hoãn có nguyên tắc với quân Tưởng ở miền Bắc, đồng thời tổ chức kháng chiến chống Pháp ở miền Nam.",
+        "Sau Hiệp ước Hoa–Pháp, ký Hiệp định Sơ bộ 6/3/1946 và sau đó Tạm ước 14/9/1946 với Pháp. Sách lược nhằm tránh đối đầu cùng lúc, tranh thủ thời gian củng cố lực lượng.",
+        "Pháp tiếp tục mở rộng xung đột. Ngày 19/12/1946, toàn quốc kháng chiến bùng nổ."],
+      ["Đường lối kháng chiến chống Pháp", "29–37", "Đọc thuộc bốn vế và giải thích mỗi vế bằng một câu.",
+        "Các văn kiện cần gắn với đường lối gồm Chỉ thị Toàn dân kháng chiến, Lời kêu gọi toàn quốc kháng chiến và tác phẩm Kháng chiến nhất định thắng lợi.",
+        "Toàn dân là huy động mọi tầng lớp. Toàn diện là đấu tranh trên nhiều mặt như quân sự, chính trị, kinh tế, văn hóa, ngoại giao.",
+        "Lâu dài là cần thời gian xây dựng và chuyển hóa tương quan lực lượng. Dựa vào sức mình là chính là phát huy nội lực, đồng thời tranh thủ đoàn kết và giúp đỡ quốc tế."],
+      ["1947–1954 · Từ Việt Bắc đến Genève", "36–54", "Gắn mỗi mốc 1947, 1950, 1951, 1954 với một chuyển biến.",
+        "Việt Bắc 1947 bảo vệ căn cứ và cơ quan đầu não, làm thất bại ý đồ đánh nhanh. Biên giới 1950 mở thông đường liên lạc quốc tế và giúp giành thế chủ động hơn.",
+        "Đại hội II (2/1951) đưa Đảng ra hoạt động công khai ở Việt Nam với tên Đảng Lao động Việt Nam. Chính cương đề ra đánh đuổi xâm lược, xóa tàn tích phong kiến và phát triển dân chủ nhân dân.",
+        "Tiến công Đông–Xuân 1953–1954 làm phân tán lực lượng theo kế hoạch Nava. Điện Biên Phủ thắng lợi ngày 7/5/1954. Genève tháng 7/1954 gắn thắng lợi quân sự với kết quả ngoại giao và lập lại hòa bình ở Đông Dương.",
+        "Vĩ tuyến 17 là giới tuyến quân sự tạm thời. Mốc Genève mở ra giai đoạn hai miền thực hiện hai nhiệm vụ chiến lược."],
+      ["1954–1960 · Khôi phục miền Bắc và Đồng khởi ở miền Nam", "55–64", "Nghị quyết 15 thay đổi cách đấu tranh ở miền Nam như thế nào?",
+        "Miền Bắc hàn gắn hậu quả chiến tranh, khôi phục kinh tế, sau đó tiến hành cải tạo xã hội chủ nghĩa. Miền Nam ban đầu chủ yếu đấu tranh chính trị và giữ gìn lực lượng.",
+        "Nghị quyết Trung ương 15 (1959) xác định con đường khởi nghĩa giành chính quyền ở miền Nam, kết hợp lực lượng chính trị với lực lượng vũ trang.",
+        "Đồng khởi 1959–1960 đánh dấu chuyển biến sang thế tiến công. Mặt trận Dân tộc Giải phóng miền Nam Việt Nam ra đời cuối năm 1960."],
+      ["Đại hội III · Hai nhiệm vụ chiến lược", "62–66", "Miền nào quyết định nhất với toàn bộ cách mạng, miền nào quyết định trực tiếp việc giải phóng miền Nam?",
+        "Đại hội III (9/1960) xác định miền Bắc tiến hành cách mạng xã hội chủ nghĩa, miền Nam tiến hành cách mạng dân tộc dân chủ nhân dân. Hai nhiệm vụ cùng hướng đến thống nhất đất nước.",
+        "Miền Bắc giữ vai trò quyết định nhất đối với sự phát triển của toàn bộ cách mạng Việt Nam, xây dựng hậu phương và chi viện.",
+        "Miền Nam giữ vai trò quyết định trực tiếp đối với sự nghiệp giải phóng miền Nam. Hai miền có quan hệ mật thiết và thúc đẩy lẫn nhau."],
+      ["1961–1975 · Kháng chiến chống Mỹ trên cả nước", "64–77", "Xếp ba chiến lược chiến tranh và phân biệt Paris 1973 với 30/4/1975.",
+        "Trình tự là Chiến tranh đặc biệt (1961–1965), Chiến tranh cục bộ (1965–1968), Việt Nam hóa chiến tranh (từ 1969, diễn tiến đến giai đoạn kết thúc chiến tranh).",
+        "Nghị quyết Trung ương 11 và 12 năm 1965 xác định chống Mỹ là nhiệm vụ của cả nước, miền Nam là tiền tuyến lớn và miền Bắc là hậu phương lớn.",
+        "Sau thắng lợi phòng không cuối năm 1972, Hiệp định Paris được ký ngày 27/1/1973, mở đường cho việc rút quân Mỹ. Đại thắng mùa Xuân và ngày 30/4/1975 kết thúc chiến tranh, giải phóng miền Nam.",
+        "Khi hỏi nguyên nhân và bài học, nhớ đường lối, sức mạnh toàn dân và hậu phương miền Bắc, phối hợp hai miền, kết hợp các mặt đấu tranh và tranh thủ đoàn kết quốc tế."]
+    ]
+  },
+  {
+    label: "Chương 3 · Từ 1975", title: "Thống nhất về mặt nhà nước và Đổi mới", file: "CHUONG 3 - Hoc.pptx",
+    route: "Thống nhất nhà nước → khó khăn thời bao cấp → Đổi mới → hội nhập",
+    topics: [
+      ["1975–1976 · Thống nhất về mặt nhà nước", "1–5", "Phân biệt tháng 4/1975 với cuộc Tổng tuyển cử tháng 4/1976.",
+        "Sau thắng lợi 30/4/1975, Hội nghị hiệp thương Bắc–Nam diễn ra tháng 11/1975. Ngày 25/4/1976, tổ chức Tổng tuyển cử bầu Quốc hội chung.",
+        "Kỳ họp thứ nhất của Quốc hội thống nhất quyết định tên nước Cộng hòa xã hội chủ nghĩa Việt Nam, thủ đô Hà Nội và đổi tên Sài Gòn thành Thành phố Hồ Chí Minh.",
+        "Đại hội IV (12/1976) đổi tên Đảng Lao động Việt Nam thành Đảng Cộng sản Việt Nam."],
+      ["Trước 1986 · Công nghiệp hóa và cơ chế bao cấp", "3–19", "So sánh ưu tiên của Đại hội IV với Đại hội V và kể ba hình thức bao cấp.",
+        "Đại hội IV ưu tiên phát triển công nghiệp nặng trên cơ sở phát triển nông nghiệp và công nghiệp nhẹ. Đại hội V (1982) điều chỉnh, coi nông nghiệp là mặt trận hàng đầu, phát triển hàng tiêu dùng và công nghiệp nặng vừa sức.",
+        "Cơ chế tập trung quan liêu bao cấp dựa nhiều vào mệnh lệnh hành chính, cấp phát–giao nộp và coi nhẹ quan hệ hàng hóa–tiền tệ. Ba hình thức là bao cấp qua giá, tem phiếu và cấp phát vốn.",
+        "Quyền tự chủ và động lực sản xuất thấp. Khó khăn kinh tế–xã hội cùng những đổi mới từng phần đặt ra nhu cầu đổi mới cơ chế quản lý."],
+      ["1986 · Đại hội VI và ba chương trình mục tiêu", "9–12, 19–24", "Nêu lý do Đổi mới và ba chương trình kinh tế.",
+        "Đại hội VI (12/1986) đánh giá những sai lầm về mục tiêu, bước đi và cơ chế quản lý. Trong chặng đầu, tập trung lương thực–thực phẩm, hàng tiêu dùng và hàng xuất khẩu.",
+        "Chủ trương phát triển kinh tế hàng hóa nhiều thành phần. Sang Đại hội VIII, trọng tâm công nghiệp hóa chuyển sang đẩy mạnh công nghiệp hóa, hiện đại hóa.",
+        "Các đại hội sau gắn công nghiệp hóa với lợi thế ngành, nông nghiệp và nông thôn, hội nhập quốc tế, khoa học công nghệ và phát triển bền vững."],
+      ["Kinh tế thị trường định hướng xã hội chủ nghĩa", "21–34", "Đại hội nào xác định mô hình kinh tế tổng quát? Nêu bốn mặt của định hướng.",
+        "VI chủ trương kinh tế hàng hóa nhiều thành phần. VII tiếp tục phát triển. VIII diễn đạt rõ cơ chế thị trường có quản lý của Nhà nước theo định hướng xã hội chủ nghĩa. IX (2001) xác định kinh tế thị trường định hướng xã hội chủ nghĩa là mô hình kinh tế tổng quát.",
+        "Cơ chế thị trường thể hiện ở quyền tự chủ của chủ thể, giá cả vận động theo cung cầu, cạnh tranh và nền kinh tế mở.",
+        "Slide Đại hội X phân tích định hướng theo bốn mặt: mục đích phát triển, các thành phần kinh tế, định hướng xã hội và phân phối, quản lý của Nhà nước dưới sự lãnh đạo của Đảng."],
+      ["Đổi mới hệ thống chính trị và Cương lĩnh 1991", "35–63", "Giải thích “Đảng lãnh đạo, Nhà nước quản lý, nhân dân làm chủ”.",
+        "Từ Hội nghị Trung ương 6 khóa VI (3/1989), sử dụng khái niệm hệ thống chính trị. Đổi mới kinh tế là trọng tâm, đồng thời từng bước đổi mới chính trị.",
+        "Đảng lãnh đạo bằng cương lĩnh, chiến lược, định hướng và công tác tổ chức. Nhà nước quản lý bằng Hiến pháp và pháp luật. Nhân dân thực hiện quyền làm chủ. Mặt trận và các đoàn thể tập hợp, đại diện và vận động nhân dân.",
+        "Cương lĩnh 1991 nêu sáu đặc trưng, có thể nhớ theo sáu nhóm: nhân dân làm chủ, kinh tế phát triển, văn hóa, con người, bình đẳng giữa các dân tộc và hữu nghị quốc tế.",
+        "Slide về Nhà nước pháp quyền nhấn mạnh Nhà nước của, do và vì dân, quyền lực nhà nước thống nhất, có phân công và phối hợp, bảo đảm quyền con người và quyền công dân."],
+      ["Văn hóa qua các thời kỳ", "64–81", "Phân biệt ba nguyên tắc năm 1943 với cách diễn đạt về văn hóa thời Đổi mới.",
+        "Đề cương văn hóa Việt Nam (1943) nêu dân tộc hóa, khoa học hóa, đại chúng hóa. Đại hội III đặt cách mạng tư tưởng và văn hóa bên cạnh cách mạng quan hệ sản xuất và khoa học kỹ thuật.",
+        "Thời Đổi mới, xây dựng nền văn hóa tiên tiến, đậm đà bản sắc dân tộc, thống nhất trong đa dạng. Văn hóa là nền tảng tinh thần, vừa là mục tiêu vừa là động lực phát triển.",
+        "Phát triển văn hóa là sự nghiệp của toàn dân, trong đó đội ngũ trí thức có vai trò quan trọng. Giáo dục và đào tạo, khoa học và công nghệ được coi là quốc sách hàng đầu."],
+      ["Chính sách xã hội", "82–84", "Tăng trưởng kinh tế liên hệ với tiến bộ và công bằng xã hội như thế nào?",
+        "Slide tổng kết hạn chế của phân phối bình quân và tâm lý ỷ lại trong cơ chế bao cấp.",
+        "Đại hội VI xem phát triển kinh tế là điều kiện vật chất của chính sách xã hội. Đại hội VIII nhấn mạnh gắn tăng trưởng với tiến bộ và công bằng xã hội.",
+        "Cách nhớ là kết hợp mục tiêu kinh tế với mục tiêu xã hội trong từng bước phát triển, gắn với nhiều hình thức phân phối và khuyến khích làm giàu hợp pháp."],
+      ["Đối ngoại và hội nhập quốc tế", "85–112", "Nhớ ba mốc Liên Hợp Quốc, ASEAN, WTO và giải thích vì sao mở rộng đối ngoại.",
+        "Từ thời Đổi mới, mở rộng quan hệ theo hướng đa phương hóa, đa dạng hóa trên cơ sở độc lập, tự chủ và hợp tác bình đẳng cùng có lợi.",
+        "Đại hội VII nêu “muốn là bạn”. Đại hội IX nêu “sẵn sàng là bạn, là đối tác tin cậy” và chủ động hội nhập kinh tế quốc tế. Đại hội X nhấn mạnh chủ động và tích cực hội nhập kinh tế quốc tế.",
+        "Gắn mốc Liên Hợp Quốc với 1977, ASEAN với 1995, WTO với 2007. Kết quả chính là mở rộng quan hệ và thị trường, thu hút đầu tư, tiếp thu khoa học công nghệ và tạo thêm điều kiện phát triển."]
+    ]
+  }
+];
+
+// Mỗi câu có đáp án đúng ở vị trí đầu trong dữ liệu. Giao diện đổi vị trí theo nhánh.
+const quizzes = [
+  [
+    ["Muốn nghiên cứu cách một đường lối được đưa vào thực tế, cần xem mặt nào?", "Quá trình chỉ đạo và tổ chức thực hiện", "Chỉ cần xem ngày văn kiện được ban hành", "Chỉ cần xem cơ cấu của cơ quan soạn thảo", "Cần theo dõi việc đường lối được triển khai, ai thực hiện và kết quả ra sao."],
+    ["Nhóm nào là ba chức năng của khoa học Lịch sử Đảng?", "Nhận thức, giáo dục, nhận biết và dự báo", "Giáo dục, thống kê, soạn thảo văn kiện", "Nhận thức, phân kỳ, quản lý nhà nước", "Nhận biết và dự báo là một chức năng. Hai chức năng còn lại là nhận thức và giáo dục."],
+    ["Giải thích vì sao sự chuẩn bị lực lượng kết hợp với thời cơ dẫn tới thắng lợi tháng Tám là ví dụ của phương pháp nào?", "Phương pháp logic", "Phương pháp lịch sử, vì chỉ cần xếp ngày tháng", "Cả hai phương pháp đều không xem xét quan hệ giữa các sự kiện", "Ở đây câu hỏi tập trung vào mối liên hệ giữa các sự kiện. Phương pháp lịch sử giúp tái hiện chúng theo bối cảnh và diễn biến."]
+  ],
+  [
+    ["Phong trào Đông Du gắn với nhân vật nào?", "Phan Bội Châu", "Phan Châu Trinh", "Hoàng Hoa Thám", "Phan Bội Châu gắn với Đông Du. Phan Châu Trinh gắn với xu hướng cải cách, còn Hoàng Hoa Thám gắn với Yên Thế."],
+    ["Việc thành lập Hội Việt Nam Cách mạng Thanh niên năm 1925 trực tiếp giúp chuẩn bị điều gì?", "Tổ chức và đào tạo cán bộ, truyền bá lý luận cách mạng", "Hợp nhất ngay ba tổ chức cộng sản đã ra đời", "Thành lập mặt trận Việt Minh để tổ chức cứu quốc", "Hội hoạt động trước khi ba tổ chức cộng sản xuất hiện năm 1929. Việt Minh ra đời năm 1941."],
+    ["Hai tổ chức nào trực tiếp hợp nhất tại hội nghị đầu năm 1930?", "Đông Dương Cộng sản Đảng và An Nam Cộng sản Đảng", "An Nam Cộng sản Đảng và Đông Dương Cộng sản Liên đoàn", "Đông Dương Cộng sản Đảng và Đông Dương Cộng sản Liên đoàn", "Đông Dương Cộng sản Liên đoàn gia nhập sau Hội nghị hợp nhất."],
+    ["Cương lĩnh đầu tiên tập hợp lực lượng theo hướng nào?", "Lấy công–nông làm nền tảng và tranh thủ thêm các lực lượng có thể tham gia", "Chỉ tập hợp công nhân và loại tất cả các tầng lớp khác", "Giao vai trò lãnh đạo cho địa chủ và tư sản dân tộc", "Cương lĩnh dựa trên công–nông, đồng thời chủ trương tập hợp hoặc tranh thủ rộng hơn."],
+    ["Xô viết Nghệ–Tĩnh xuất hiện trong phong trào nào?", "Cao trào cách mạng 1930–1931", "Phong trào dân chủ 1936–1939", "Cao trào kháng Nhật cứu nước năm 1945", "Nghệ An và Hà Tĩnh là nơi phong trào 1930–1931 lên cao và hình thành chính quyền Xô viết ở một số địa phương."],
+    ["Khác biệt nào đúng giữa Cương lĩnh đầu tiên và Luận cương tháng 10/1930?", "Cương lĩnh nhấn mạnh độc lập dân tộc, Luận cương nhấn mạnh vấn đề ruộng đất", "Cương lĩnh nhấn mạnh ruộng đất, Luận cương ưu tiên giải phóng dân tộc", "Luận cương tập hợp các tầng lớp ngoài công–nông rộng hơn Cương lĩnh", "Cả hai đề cập chống đế quốc và phong kiến, nhưng khác trọng tâm và cách đánh giá khả năng tham gia của các lực lượng."],
+    ["Khẩu hiệu nào gắn với nhiệm vụ trước mắt của phong trào 1936–1939?", "Tự do, dân chủ, cơm áo, hòa bình", "Dân tộc trên hết, Tổ quốc trên hết", "Phản đối xâm lược, hoàn toàn độc lập, chính quyền nhân dân", "Giai đoạn dân chủ đòi các quyền dân sinh và dân chủ. Hai khẩu hiệu còn lại gắn với bối cảnh năm 1945."],
+    ["Hội nghị Trung ương 8 tháng 5/1941 quyết định nhóm việc nào?", "Ưu tiên giải phóng dân tộc, thành lập Việt Minh, chuẩn bị khởi nghĩa", "Khôi phục Đảng, thu phục quần chúng, chống chiến tranh đế quốc", "Đặt dân sinh dân chủ lên trước, mở đấu tranh nghị trường, báo chí công khai", "Hội nghị Trung ương 8 hoàn chỉnh chuyển hướng sang giải phóng dân tộc. Các phương án còn lại gắn với 1935 và 1936–1939."],
+    ["Yếu tố nào giải thích việc phát động Tổng khởi nghĩa vào tháng 8/1945?", "Nhật đầu hàng Đồng minh đúng lúc lực lượng cách mạng đã có sự chuẩn bị", "Nhật vừa đảo chính Pháp và bộ máy Nhật mới được củng cố", "Quân Đồng minh đã giải giáp xong quân Nhật trên toàn Đông Dương", "Tháng 3 phát động cao trào kháng Nhật. Tháng 8, Nhật đầu hàng và sự chuẩn bị đã tạo điều kiện phát động Tổng khởi nghĩa."]
+  ],
+  [
+    ["Chỉ thị Kháng chiến kiến quốc xác định kẻ thù chính lúc đó là ai?", "Thực dân Pháp xâm lược", "Quân Tưởng ở miền Bắc", "Toàn bộ lực lượng Đồng minh", "Chỉ thị ra ngày 25/11/1945, xác định thực dân Pháp là kẻ thù chính trong khi Chính phủ phải xử lý nhiều khó khăn cùng lúc."],
+    ["Thứ tự hai sách lược hòa hoãn ở miền Bắc năm 1945–1946 là gì?", "Hòa hoãn với quân Tưởng trước, sau đó ký Hiệp định Sơ bộ với Pháp", "Ký Hiệp định Sơ bộ với Pháp trước, sau đó mới hòa hoãn với quân Tưởng", "Ký Tạm ước 14/9 trước, rồi ký Hiệp định Sơ bộ", "Sau Hiệp ước Hoa–Pháp, Chính phủ ký Hiệp định Sơ bộ ngày 6/3/1946 để tránh đối đầu cùng lúc và tranh thủ thời gian."],
+    ["Đấu tranh cả trên mặt trận quân sự, kinh tế và ngoại giao minh họa trực tiếp cho vế nào?", "Kháng chiến toàn diện", "Kháng chiến toàn dân", "Kháng chiến lâu dài", "Toàn diện nói về các mặt trận đấu tranh. Toàn dân nói về những người tham gia."],
+    ["Đại hội II năm 1951 gắn trực tiếp với sự kiện nào?", "Đảng ra hoạt động công khai ở Việt Nam với tên Đảng Lao động Việt Nam", "Thành lập Đảng Cộng sản Việt Nam tại Hương Cảng", "Hoàn chỉnh đường lối cách mạng hai miền sau Genève", "Hội nghị Hương Cảng diễn ra năm 1930. Đường lối hai miền được hoàn chỉnh tại Đại hội III năm 1960."],
+    ["Nghị quyết Trung ương 15 năm 1959 xác định hướng đấu tranh nào cho miền Nam?", "Kết hợp lực lượng chính trị với lực lượng vũ trang để khởi nghĩa giành chính quyền", "Chỉ tiếp tục đấu tranh chính trị và giữ gìn lực lượng", "Chuyển nhiệm vụ chính của miền Nam sang cải tạo xã hội chủ nghĩa", "Nghị quyết mở đường chuyển từ thế giữ gìn lực lượng sang thế tiến công, thể hiện qua Đồng khởi."],
+    ["Theo đường lối Đại hội III, cách mạng miền Nam có vai trò gì?", "Quyết định trực tiếp đối với giải phóng miền Nam", "Quyết định nhất đối với sự phát triển của toàn bộ cách mạng Việt Nam", "Xây dựng căn cứ hậu phương lớn để chi viện cho miền Bắc", "Miền Bắc quyết định nhất đối với toàn bộ cách mạng. Miền Nam quyết định trực tiếp đối với giải phóng miền Nam."],
+    ["Mốc nào trực tiếp đánh dấu giải phóng miền Nam, kết thúc chiến tranh?", "Đại thắng mùa Xuân, ngày 30/4/1975", "Ký Hiệp định Paris, ngày 27/1/1973", "Ký Hiệp định Genève, tháng 7/1954", "Paris dẫn tới việc rút quân Mỹ. Ngày 30/4/1975 mới đánh dấu chiến tranh kết thúc và miền Nam được giải phóng."]
+  ],
+  [
+    ["Sự kiện nào gắn với việc thống nhất về mặt nhà nước?", "Tổng tuyển cử bầu Quốc hội chung ngày 25/4/1976", "Giải phóng miền Nam ngày 30/4/1975", "Ký Hiệp định Paris ngày 27/1/1973", "Sau thắng lợi năm 1975, Tổng tuyển cử chung và kỳ họp Quốc hội thống nhất năm 1976 hoàn thành thống nhất về mặt nhà nước."],
+    ["Đại hội V điều chỉnh thứ tự ưu tiên theo hướng nào?", "Lấy nông nghiệp làm mặt trận hàng đầu", "Dồn nguồn lực cho công nghiệp nặng và hoãn phát triển hàng tiêu dùng", "Chọn xuất khẩu là chương trình duy nhất của chặng đầu", "Đại hội V ưu tiên nông nghiệp, phát triển hàng tiêu dùng và công nghiệp nặng với mức độ vừa sức."],
+    ["Ba chương trình mục tiêu trong chặng đầu của Đại hội VI là gì?", "Lương thực–thực phẩm, hàng tiêu dùng, hàng xuất khẩu", "Công nghiệp nặng, cơ khí, năng lượng", "Nông nghiệp, xây dựng cơ bản, giao thông", "Nhớ ba nhu cầu cụ thể: giải quyết ăn uống, đáp ứng tiêu dùng trong nước và phát triển hàng xuất khẩu."],
+    ["Đại hội nào xác định kinh tế thị trường định hướng xã hội chủ nghĩa là mô hình kinh tế tổng quát?", "Đại hội IX năm 2001", "Đại hội VI năm 1986", "Đại hội VIII năm 1996", "Đại hội VI chủ trương kinh tế hàng hóa nhiều thành phần. Đại hội VIII làm rõ cơ chế vận hành. Đại hội IX xác định mô hình tổng quát."],
+    ["Cụm nào mô tả cơ chế vận hành của hệ thống chính trị trong slide?", "Đảng lãnh đạo, Nhà nước quản lý, nhân dân làm chủ", "Đảng quản lý, Nhà nước lãnh đạo, nhân dân tham vấn", "Nhà nước làm chủ, Đảng quản lý, nhân dân lãnh đạo", "Ba động từ cần ghép đúng chủ thể là lãnh đạo với Đảng, quản lý với Nhà nước và làm chủ với nhân dân."],
+    ["Ba nguyên tắc của Đề cương văn hóa Việt Nam năm 1943 là gì?", "Dân tộc hóa, khoa học hóa, đại chúng hóa", "Dân chủ hóa, hiện đại hóa, hội nhập hóa", "Dân tộc, hiện đại, nhân văn", "Ba nguyên tắc năm 1943 khác với cách diễn đạt “tiên tiến, đậm đà bản sắc dân tộc” trong thời kỳ Đổi mới."],
+    ["Đại hội VIII nhấn mạnh mối quan hệ nào khi giải quyết vấn đề xã hội?", "Gắn tăng trưởng kinh tế với tiến bộ và công bằng xã hội", "Chỉ thực hiện công bằng xã hội sau khi kết thúc công nghiệp hóa", "Xem phân phối bình quân là hình thức duy nhất để đạt công bằng", "Tăng trưởng tạo điều kiện thực hiện chính sách xã hội. Tiến bộ và công bằng được gắn với quá trình phát triển."],
+    ["Việt Nam gia nhập ASEAN và WTO lần lượt vào các năm nào?", "1995 và 2007", "1977 và 1995", "1995 và 2001", "Liên Hợp Quốc là 1977, ASEAN là 1995, WTO là 2007."]
+  ]
+];
+
+const tree = document.querySelector("#tree");
+const search = document.querySelector("#search");
+const status = document.querySelector("#status");
+const recall = document.querySelector("#recall");
+const navigation = document.querySelector("#chapter-nav");
+const moments = [...document.querySelectorAll(".moment")];
+const chapterNames = ["Cách học môn này", "Thành lập Đảng", "Hai cuộc kháng chiến", "Thống nhất và Đổi mới"];
+let activeChapter = 1;
+let activeTopic = 0;
+let currentView = "study";
+let studied;
+try {
+  studied = new Set(JSON.parse(localStorage.getItem("lsd-correct-v1") || "[]"));
+} catch {
+  studied = new Set();
+}
+
+const study = document.querySelector("#study");
+const studyView = document.querySelector("#study-view");
+const treeView = document.querySelector("#tree-view");
+const fullView = document.querySelector("#full-view");
+const fullReader = document.querySelector("#full-reader");
+const readerSearch = document.querySelector("#reader-search");
+const readerResults = document.querySelector("#reader-results");
+const readerStatus = document.querySelector("#reader-status");
+const slideTitle = document.querySelector("#slide-title");
+const slideNumber = document.querySelector("#slide-number");
+const slideImage = document.querySelector("#slide-image");
+const slideHide = document.querySelector("#slide-hide");
+const slidePrev = document.querySelector("#slide-prev");
+const slideNext = document.querySelector("#slide-next");
+const slideTextPanel = document.querySelector("#slide-text-panel");
+const slideNotesPanel = document.querySelector("#slide-notes-panel");
+const slideExtrasPanel = document.querySelector("#slide-extras-panel");
+const readerPositions = [1, 1, 1, 1];
+let slideCovered = false;
+const studyHeading = document.querySelector("#study-title");
+const position = document.querySelector("#study-position");
+const progress = document.querySelector("#study-progress");
+const notes = document.querySelector("#study-notes");
+const quiz = document.querySelector("#study-quiz");
+const question = document.querySelector("#question");
+const options = document.querySelector("#options");
+const feedback = document.querySelector("#feedback");
+const retry = document.querySelector("#retry");
+const previous = document.querySelector("#previous");
+const next = document.querySelector("#next");
+
+function element(tag, className, value) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (value) node.textContent = value;
+  return node;
+}
+
+function normalize(value) {
+  return value.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "").replaceAll("đ", "d");
+}
+
+function fullSlideShortcut(index, pages, label = "Xem slide đầy đủ") {
+  const link = element("a", "", label);
+  link.href = encodeURIComponent(chapters[index].file);
+  link.addEventListener("click", event => {
+    if (typeof fullDecks === "undefined" || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    openFullSlide(index, Number.parseInt(pages, 10));
+  });
+  return link;
+}
+
+const sections = chapters.map((chapter, index) => {
+  const root = element("details", "chapter");
+  root.id = "chapter-" + index;
+  const heading = element("summary");
+  const labels = element("span");
+  labels.append(element("span", "scope", chapter.label), element("span", "name", chapter.title));
+  heading.append(labels);
+  const body = element("div", "chapter-body");
+  const branch = element("div", "branch");
+  body.append(element("p", "route", chapter.route), branch);
+  root.append(heading, body);
+
+  const topics = chapter.topics.map(([title, pages, prompt, ...points], topicIndex) => {
+    const node = element("details", "topic");
+    const content = element("div", "topic-body");
+    const cue = element("p", "cue", prompt);
+    const facts = element("ul");
+    points.forEach(point => facts.append(element("li", "", point)));
+    const review = element("button", "review", "Hiện ý chính");
+    review.type = "button";
+    review.hidden = true;
+    review.setAttribute("aria-expanded", "false");
+    review.addEventListener("click", () => {
+      facts.hidden = !facts.hidden;
+      review.textContent = facts.hidden ? "Hiện ý chính" : "Che ý chính";
+      review.setAttribute("aria-expanded", String(!facts.hidden));
+    });
+    const source = element("p", "source", "Đối chiếu slide " + pages + " · ");
+    const link = fullSlideShortcut(index, pages);
+    source.append(link);
+    const practice = element("button", "review", "Thử câu trắc nghiệm");
+    practice.type = "button";
+    practice.addEventListener("click", () => {
+      selectChapter(index, topicIndex);
+      setView("study");
+      showQuiz();
+    });
+    content.append(cue, facts, review, source, practice);
+    node.append(element("summary", "", title), content);
+    branch.append(node);
+    return {node, facts, review, searchable: normalize([chapter.label, chapter.title, title, prompt, ...points].join(" "))};
+  });
+  tree.append(root);
+  const choice = element("button", "chapter-choice");
+  choice.type = "button";
+  choice.setAttribute("aria-controls", root.id);
+  choice.append(element("span", "ordinal", chapter.label), element("span", "", chapterNames[index]));
+  choice.addEventListener("click", () => selectChapter(index));
+  navigation.append(choice);
+  return {root, heading, topics, choice};
+});
+
+function selectChapter(index, topicIndex = 0) {
+  activeChapter = index;
+  activeTopic = topicIndex;
+  search.value = "";
+  renderSearch();
+  renderStudy();
+  if (currentView === "full") renderSlide();
+}
+
+for (const moment of moments) {
+  moment.addEventListener("click", () => {
+    const index = Number(moment.dataset.chapter);
+    const topicIndex = Number(moment.dataset.topic ?? 0);
+    selectChapter(index, topicIndex);
+    if (currentView === "full") {
+      const timelinePages = {"1930": 38, "1945": 3, "1975": 2, "1986": 20};
+      openFullSlide(index, timelinePages[moment.querySelector("strong").textContent]);
+      return;
+    }
+    if (currentView === "study") {
+      studyHeading.focus();
+      return;
+    }
+    const section = sections[index];
+    if (moment.dataset.topic !== undefined) {
+      const topic = section.topics[topicIndex].node;
+      topic.open = true;
+      topic.querySelector("summary").focus();
+      return;
+    }
+    section.root.scrollIntoView({block: "nearest"});
+    section.choice.focus({preventScroll: true});
+  });
+}
+
+function renderSearch() {
+  const terms = normalize(search.value.trim()).split(/\s+/).filter(Boolean);
+  const searching = terms.length > 0;
+  tree.classList.toggle("single-chapter", !searching);
+  for (const moment of moments) {
+    const current = !searching && Number(moment.dataset.chapter) === activeChapter && moment.dataset.topic === undefined;
+    moment.setAttribute("aria-current", String(current));
+  }
+  let matches = 0;
+  for (const [index, {root, heading, topics, choice}] of sections.entries()) {
+    const current = !searching && index === activeChapter;
+    choice.setAttribute("aria-current", String(current));
+    heading.tabIndex = searching ? 0 : -1;
+    let visible = 0;
+    for (const topic of topics) {
+      const match = terms.every(term => topic.searchable.includes(term));
+      topic.node.hidden = !match;
+      topic.node.open = false;
+      if (match) visible++;
+    }
+    root.hidden = searching && visible === 0;
+    root.open = searching ? visible > 0 : current;
+    matches += visible;
+  }
+  status.hidden = !searching;
+  status.textContent = matches ? `Tìm thấy ${matches} nhánh. Bấm vào tên nhánh để xem.` : "Chưa tìm thấy. Thử tên văn kiện hoặc mốc năm.";
+}
+search.addEventListener("input", renderSearch);
+
+function setView(view) {
+  currentView = view;
+  study.hidden = view !== "study";
+  document.querySelector("#tree-view-content").hidden = view !== "tree";
+  fullReader.hidden = view !== "full";
+  studyView.setAttribute("aria-pressed", String(view === "study"));
+  treeView.setAttribute("aria-pressed", String(view === "tree"));
+  fullView.setAttribute("aria-pressed", String(view === "full"));
+  if (view === "full") renderSlide();
+}
+
+function updateProgress() {
+  progress.textContent = `${studied.size}/${chapters.reduce((total, chapter) => total + chapter.topics.length, 0)} câu đã đúng`;
+}
+
+function renderStudy() {
+  const chapter = chapters[activeChapter];
+  const [title, pages, , ...points] = chapter.topics[activeTopic];
+  studyHeading.textContent = title;
+  position.textContent = `${chapter.label} · Nhánh ${activeTopic + 1}/${chapter.topics.length}`;
+  document.querySelector("#study-points").replaceChildren(...points.map(point => element("li", "", point)));
+  const link = fullSlideShortcut(activeChapter, pages, "Slide " + pages);
+  document.querySelector("#study-source").replaceChildren(link);
+  notes.hidden = false;
+  quiz.hidden = true;
+  previous.disabled = activeChapter === 0 && activeTopic === 0;
+  next.disabled = activeChapter === chapters.length - 1 && activeTopic === chapter.topics.length - 1;
+  updateProgress();
+}
+
+function showQuiz() {
+  const [prompt, answer, distractorA, distractorB, explanation] = quizzes[activeChapter][activeTopic];
+  const choices = [distractorA, distractorB];
+  const answerIndex = (activeChapter + activeTopic * 2) % 3;
+  choices.splice(answerIndex, 0, answer);
+  question.textContent = prompt;
+  feedback.textContent = "";
+  retry.hidden = true;
+  options.replaceChildren();
+  choices.forEach((choice, index) => {
+    const button = element("button");
+    button.type = "button";
+    const letter = String.fromCharCode(65 + index);
+    button.append(element("span", "letter", letter), element("span", "", choice));
+    button.addEventListener("click", () => {
+      const correct = index === answerIndex;
+      for (const option of options.children) option.disabled = true;
+      options.children[answerIndex].classList.add("correct");
+      if (!correct) button.classList.add("incorrect");
+      feedback.textContent = (correct ? "Đúng rồi. " : `Đáp án đúng là ${String.fromCharCode(65 + answerIndex)}. `) + explanation;
+      retry.hidden = correct;
+      if (correct) {
+        studied.add(`${activeChapter}-${activeTopic}`);
+        try { localStorage.setItem("lsd-correct-v1", JSON.stringify([...studied])); } catch { /* lượt học hiện tại vẫn dùng được */ }
+        updateProgress();
+      }
+      if (!correct) retry.focus({preventScroll: true});
+      else if (!next.disabled) next.focus({preventScroll: true});
+    });
+    options.append(button);
+  });
+  notes.hidden = true;
+  quiz.hidden = false;
+  question.focus();
+}
+
+function moveTopic(delta) {
+  const destination = activeTopic + delta;
+  if (destination < 0) {
+    const chapter = activeChapter - 1;
+    selectChapter(chapter, chapters[chapter].topics.length - 1);
+  } else if (destination >= chapters[activeChapter].topics.length) {
+    selectChapter(activeChapter + 1);
+  } else {
+    selectChapter(activeChapter, destination);
+  }
+  studyHeading.focus();
+}
+
+function openFullSlide(index, number) {
+  if (typeof fullDecks === "undefined") return;
+  readerPositions[index] = number;
+  slideCovered = false;
+  readerSearch.value = "";
+  searchFullSlides();
+  selectChapter(index);
+  if (currentView !== "full") setView("full");
+  slideTitle.focus();
+}
+
+function applySlideCover() {
+  slideHide.setAttribute("aria-pressed", String(slideCovered));
+  slideHide.textContent = slideCovered ? "Hiện slide" : "Che để tự nhớ";
+  document.querySelector("#slide-recall").hidden = !slideCovered;
+  document.querySelector("#slide-visual").hidden = slideCovered;
+  document.querySelector("#slide-zoom").hidden = slideCovered;
+  slideTextPanel.hidden = slideCovered;
+  if (slideCovered) {
+    slideNotesPanel.hidden = true;
+    slideExtrasPanel.hidden = true;
+  } else {
+    slideNotesPanel.hidden = !document.querySelector("#slide-notes").childElementCount;
+    slideExtrasPanel.hidden = !document.querySelector("#slide-extras").childElementCount;
+  }
+}
+
+function renderSlide() {
+  if (typeof fullDecks === "undefined") {
+    readerStatus.hidden = false;
+    readerStatus.textContent = "Thiếu thư mục slide-day-du. Mở các tệp PowerPoint gốc trong thư mục bài học.";
+    document.querySelector(".slide-page").hidden = true;
+    return;
+  }
+  const deck = fullDecks[activeChapter];
+  const number = readerPositions[activeChapter];
+  const entry = deck.slides[number - 1];
+  const prefix = "slide-day-du/" + deck.folder + "/";
+  const imagePath = prefix + String(number).padStart(3, "0") + ".png";
+  const displayTitle = entry.title || "Slide " + number;
+  slideTitle.textContent = displayTitle;
+  slideNumber.value = number;
+  slideNumber.max = deck.slides.length;
+  document.querySelector("#slide-total").textContent = "/ " + deck.slides.length;
+  slidePrev.disabled = number <= 1;
+  slideNext.disabled = number >= deck.slides.length;
+  slideImage.hidden = false;
+  slideImage.alt = "Trang " + number + " · " + displayTitle;
+  document.querySelector("#slide-image-error").hidden = true;
+  if (slideImage.getAttribute("src") !== imagePath) slideImage.src = imagePath;
+  document.querySelector("#slide-zoom").href = imagePath;
+  document.querySelector("#slide-original").href = encodeURIComponent(chapters[activeChapter].file);
+  document.querySelector("#slide-text").replaceChildren(
+    ...(entry.text.length ? entry.text : ["Trang này không có văn bản trích xuất được. Xem nội dung trên ảnh slide."])
+      .map(line => element("p", "", line))
+  );
+  document.querySelector("#slide-notes").replaceChildren(...(entry.notes || []).map(line => element("p", "", line)));
+  const extras = document.querySelector("#slide-extras");
+  extras.replaceChildren();
+  for (const media of entry.media || []) {
+    const isAudio = /\.(wav|mp3|m4a|wma|ogg)$/i.test(media);
+    const player = element(isAudio ? "audio" : "video");
+    player.controls = true;
+    player.preload = "none";
+    player.src = prefix + encodeURIComponent(media);
+    extras.append(player);
+  }
+  for (const target of entry.externalMedia || []) {
+    extras.append(element("p", "muted", "Media liên kết từ PowerPoint gốc: " + target));
+  }
+  if (entry.embeddedObject) extras.append(element("p", "muted", "Có đối tượng nhúng. Mở PowerPoint gốc để mở đối tượng."));
+  if (entry.hiddenInPresentation) extras.append(element("p", "muted", "Slide này được đặt ẩn khi trình chiếu PowerPoint."));
+  for (const {target, web} of entry.links || []) {
+    const row = element("p");
+    if (web) {
+      const link = element("a", "", target);
+      link.href = target;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      row.append(link);
+    } else {
+      row.textContent = target;
+    }
+    extras.append(row);
+  }
+  slideTextPanel.open = false;
+  slideNotesPanel.open = false;
+  slideExtrasPanel.open = false;
+  applySlideCover();
+}
+
+function goToSlide(value) {
+  const last = fullDecks[activeChapter].slides.length;
+  const candidate = Number.parseInt(value, 10);
+  if (Number.isFinite(candidate)) readerPositions[activeChapter] = Math.min(last, Math.max(1, candidate));
+  renderSlide();
+}
+
+function searchFullSlides() {
+  const terms = normalize(readerSearch.value.trim()).split(/\s+/).filter(Boolean);
+  readerResults.replaceChildren();
+  readerResults.hidden = true;
+  readerStatus.hidden = terms.length === 0;
+  if (!terms.length || typeof fullDecks === "undefined") return;
+
+  const matches = [];
+  for (const [chapterIndex, deck] of fullDecks.entries()) {
+    for (const [index, entry] of deck.slides.entries()) {
+      const lines = [...entry.text, ...(entry.notes || [])];
+      const searchable = normalize(lines.join(" "));
+      if (!terms.every(term => searchable.includes(term))) continue;
+      const snippet = lines.find(line => terms.some(term => normalize(line).includes(term))) || "";
+      matches.push({chapterIndex, number: index + 1, title: entry.title, snippet});
+    }
+  }
+  readerStatus.textContent = matches.length
+    ? `Tìm thấy ${matches.length} slide có chữ hoặc ghi chú khớp.`
+    : "Không thấy trong phần chữ. Bạn vẫn có thể mở các trang chỉ có ảnh hoặc sơ đồ bằng số slide.";
+  readerResults.hidden = matches.length === 0;
+  for (const {chapterIndex, number, title, snippet} of matches) {
+    const item = element("li");
+    const choose = element("button", "reader-result", chapters[chapterIndex].label + " · Slide " + number);
+    choose.type = "button";
+    const context = snippet || title;
+    if (context) choose.append(element("small", "", context.length > 150 ? context.slice(0, 147) + "…" : context));
+    choose.addEventListener("click", () => openFullSlide(chapterIndex, number));
+    item.append(choose);
+    readerResults.append(item);
+  }
+}
+
+readerSearch.addEventListener("input", searchFullSlides);
+slideNumber.addEventListener("change", () => goToSlide(slideNumber.value));
+slidePrev.addEventListener("click", () => goToSlide(readerPositions[activeChapter] - 1));
+slideNext.addEventListener("click", () => goToSlide(readerPositions[activeChapter] + 1));
+slideHide.addEventListener("click", () => {
+  slideCovered = !slideCovered;
+  applySlideCover();
+});
+slideImage.addEventListener("error", () => {
+  slideImage.hidden = true;
+  document.querySelector("#slide-image-error").hidden = false;
+});
+
+studyView.addEventListener("click", () => setView("study"));
+treeView.addEventListener("click", () => setView("tree"));
+fullView.addEventListener("click", () => setView("full"));
+document.querySelector("#start-quiz").addEventListener("click", showQuiz);
+retry.addEventListener("click", showQuiz);
+document.querySelector("#read-again").addEventListener("click", () => {
+  renderStudy();
+  studyHeading.focus();
+});
+previous.addEventListener("click", () => moveTopic(-1));
+next.addEventListener("click", () => moveTopic(1));
+selectChapter(activeChapter);
+
+recall.addEventListener("click", () => {
+  const active = recall.getAttribute("aria-pressed") === "false";
+  recall.setAttribute("aria-pressed", String(active));
+  tree.classList.toggle("recall", active);
+  for (const {topics} of sections) {
+    for (const {facts, review} of topics) {
+      facts.hidden = active;
+      review.hidden = !active;
+      review.textContent = "Hiện ý chính";
+      review.setAttribute("aria-expanded", "false");
+    }
+  }
+});
+
+document.querySelector("#collapse").addEventListener("click", () => {
+  for (const {topics} of sections) {
+    topics.forEach(topic => topic.node.open = false);
+  }
+});
+</script>
+</html>
