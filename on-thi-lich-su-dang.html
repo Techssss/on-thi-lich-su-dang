@@ -46,7 +46,13 @@
   .ordinal{font-size:.78rem;color:var(--muted);font-weight:550}
   .reading{min-width:0}
   .muted,.source{color:var(--muted)}
-  .views{display:flex;gap:5px;border-bottom:1px solid var(--line);margin-bottom:12px}
+  .views{display:flex;flex-wrap:wrap;gap:5px;border-bottom:1px solid var(--line);margin-bottom:12px}
+  .dates input{width:100%;margin-bottom:10px}
+  .dates ol{list-style:none;margin:0;padding:0}
+  .date-row{display:grid;grid-template-columns:minmax(120px,158px) minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:11px 10px;border-bottom:1px solid var(--line)}
+  .date-row b{color:var(--forest);font-variant-numeric:tabular-nums}
+  .date-row a{color:var(--green);font-size:.85rem;text-underline-offset:3px;white-space:nowrap}
+  @media(max-width:500px){.date-row{grid-template-columns:minmax(0,1fr) auto;gap:2px 8px}.date-row b{grid-column:1}.date-row span{grid-column:1;grid-row:2}.date-row a{grid-column:2;grid-row:1}}
   .views button{background:none;border:none;border-radius:7px 7px 0 0;padding:9px 12px;font-weight:650}
   .views button:hover{background:var(--soft)}
   .views button[aria-pressed=true]{color:var(--green);box-shadow:inset 0 -3px var(--green);background:var(--soft)}
@@ -193,6 +199,7 @@
         <button id="study-view" type="button" aria-pressed="true">Học &amp; thử ngay</button>
         <button id="tree-view" type="button" aria-pressed="false">Sơ đồ cây</button>
         <button id="full-view" type="button" aria-pressed="false">Slide đầy đủ</button>
+        <button id="dates-view" type="button" aria-pressed="false">Mốc sự kiện</button>
       </div>
       <section class="study" id="study" aria-labelledby="study-title">
         <header class="study-head">
@@ -267,6 +274,11 @@
             <div id="slide-extras"></div>
           </details>
         </article>
+      </section>
+      <section class="dates" id="dates" aria-label="Mốc sự kiện theo chương" hidden>
+        <input id="dates-search" type="search" placeholder="Tìm ngày hoặc sự kiện trong tất cả chương…" aria-label="Tìm ngày hoặc sự kiện">
+        <p id="dates-status" class="status muted" role="status"></p>
+        <ol id="dates-list"></ol>
       </section>
       <footer>Số slide tính từ bìa của từng tệp.</footer>
     </div>
@@ -450,6 +462,91 @@ const quizzes = [
   ]
 ];
 
+const milestones = [
+  [],
+  [
+    ["1/9/1858", "Thực dân Pháp tấn công Đà Nẵng.", 6],
+    ["6/6/1884", "Triều Nguyễn ký Hiệp ước Patơnốt với Pháp.", 8],
+    ["1885–1896", "Phong trào Cần Vương. Các cuộc khởi nghĩa tiêu biểu gồm Ba Đình, Bãi Sậy và Hương Khê.", 17],
+    ["5/6/1911", "Nguyễn Tất Thành rời bến Nhà Rồng, ra đi tìm đường cứu nước.", 22],
+    ["1917", "Cách mạng Tháng Mười Nga thắng lợi.", 5],
+    ["3/1919", "Quốc tế Cộng sản thành lập.", 5],
+    ["6/1925", "Thành lập Hội Việt Nam Cách mạng Thanh niên.", 27],
+    ["1928–1929", "Phong trào vô sản hóa đưa cán bộ vào làm việc cùng công nhân.", 31],
+    ["3/1929", "Thành lập chi bộ cộng sản đầu tiên tại 5D Hàm Long, Hà Nội.", 33],
+    ["17/6/1929", "Thành lập Đông Dương Cộng sản Đảng.", 34],
+    ["8/1929", "Thành lập An Nam Cộng sản Đảng theo mốc trong slide.", 37],
+    ["9/1929", "Thành lập Đông Dương Cộng sản Liên đoàn theo mốc trong slide.", 37],
+    ["6/1–7/2/1930", "Thời gian Hội nghị hợp nhất tại Hương Cảng theo slide. Ngày 3/2/1930 là ngày kỷ niệm thành lập Đảng.", 39],
+    ["2/1930", "Cương lĩnh chính trị đầu tiên được thông qua tại Hội nghị thành lập Đảng.", 40],
+    ["1/5/1930", "Biểu tình của công nhân Bến Thủy và nông dân vùng ven Vinh, mở đầu cao trào ở Nghệ–Tĩnh.", 53],
+    ["1930–1931", "Cao trào cách mạng với đỉnh cao Xô viết Nghệ–Tĩnh.", 54],
+    ["10/1930", "Thông qua Luận cương chính trị do Trần Phú soạn thảo.", 57],
+    ["27–31/3/1935", "Đại hội I của Đảng tại Ma Cao.", 68],
+    ["7/1936", "Hội nghị Trung ương đề ra chủ trương đấu tranh dân sinh, dân chủ trong tình hình mới.", 72],
+    ["1/5/1938", "Mít tinh quần chúng tại khu Đấu Xảo, Hà Nội.", 77],
+    ["11/1939", "Hội nghị Trung ương tại Bà Điểm chuyển trọng tâm sang giải phóng dân tộc.", 86],
+    ["9/1940", "Nhật vào Đông Dương. Khởi nghĩa Bắc Sơn diễn ra trong tháng này.", 87],
+    ["11/1940", "Khởi nghĩa Nam Kỳ.", 87],
+    ["5/1941", "Hội nghị Trung ương 8 hoàn chỉnh chuyển hướng, đặt giải phóng dân tộc lên hàng đầu.", 88],
+    ["19/5/1941", "Thành lập Mặt trận Việt Minh.", 89],
+    ["22/12/1944", "Thành lập Đội Việt Nam Tuyên truyền Giải phóng quân.", 95],
+    ["9–12/3/1945", "Nhật đảo chính Pháp ngày 9/3. Đảng họp và ra chỉ thị Nhật–Pháp bắn nhau và hành động của chúng ta.", 101],
+    ["13/8/1945", "Ủy ban Khởi nghĩa phát lệnh Tổng khởi nghĩa.", 103],
+    ["14–15/8/1945", "Hội nghị toàn quốc của Đảng tại Tân Trào quyết định Tổng khởi nghĩa trên cả nước.", 103],
+    ["2/9/1945", "Hồ Chí Minh đọc Tuyên ngôn Độc lập tại Quảng trường Ba Đình.", 106]
+  ],
+  [
+    ["23/9/1945", "Pháp đánh chiếm Sài Gòn. Nam Bộ bắt đầu kháng chiến.", 12],
+    ["11/11/1945", "Đảng Cộng sản Đông Dương tuyên bố tự giải tán và chuyển vào hoạt động bí mật.", 18],
+    ["25/11/1945", "Ban Chấp hành Trung ương ra chỉ thị Kháng chiến kiến quốc.", 6],
+    ["6/1/1946", "Tổng tuyển cử bầu Quốc hội khóa I.", 9],
+    ["28/2/1946", "Hiệp ước Hoa–Pháp được ký, dẫn tới thay đổi sách lược ngoại giao của Việt Nam.", 20],
+    ["2/3/1946", "Phiên họp đầu tiên của Quốc hội khóa I.", 9],
+    ["6/3/1946", "Việt Nam và Pháp ký Hiệp định Sơ bộ.", 22],
+    ["9/3/1946", "Đảng ra chỉ thị Hòa để tiến.", 23],
+    ["14/9/1946", "Hồ Chí Minh ký Tạm ước Việt–Pháp.", 30],
+    ["1946", "Hiến pháp đầu tiên của nước Việt Nam Dân chủ Cộng hòa.", 10],
+    ["12/12/1946", "Ban Thường vụ Trung ương ra chỉ thị Toàn dân kháng chiến.", 34],
+    ["19/12/1946", "Toàn quốc kháng chiến. Hồ Chí Minh ra lời kêu gọi kháng chiến.", 32],
+    ["1947", "Chiến dịch Việt Bắc. Tác phẩm Kháng chiến nhất định thắng lợi của Trường Chinh cũng xuất bản năm này.", 36],
+    ["Cuối 1950", "Thắng lợi Chiến dịch Biên giới.", 37],
+    ["11–19/2/1951", "Đại hội II tại Tuyên Quang. Đảng ra hoạt động công khai ở Việt Nam với tên Đảng Lao động Việt Nam.", 41],
+    ["Đông–Xuân 1953–1954", "Cuộc tiến công chiến lược làm phân tán lực lượng theo kế hoạch Nava.", 46],
+    ["7/5/1954", "Chiến dịch Điện Biên Phủ thắng lợi.", 52],
+    ["20–21/7/1954", "Ký Hiệp định đình chỉ chiến sự ở Việt Nam ngày 20/7. Bản Tuyên bố cuối cùng của Hội nghị Genève đề ngày 21/7.", 52],
+    ["1/1959", "Hội nghị Trung ương 15 xác định hướng đấu tranh giành chính quyền ở miền Nam.", 60],
+    ["1959–1960", "Phong trào Đồng khởi đưa cách mạng miền Nam chuyển sang thế tiến công.", 64],
+    ["9/1960", "Đại hội III xác định hai nhiệm vụ chiến lược của cách mạng hai miền.", 62],
+    ["3/1965 và 12/1965", "Hội nghị Trung ương 11 và 12 xác định đường lối kháng chiến chống Mỹ trên cả nước.", 71],
+    ["2/9/1969", "Chủ tịch Hồ Chí Minh qua đời, để lại bản Di chúc.", 73],
+    ["Cuối 1972", "Thắng lợi phòng không trong 12 ngày đêm cuối năm, còn gọi là Điện Biên Phủ trên không.", 73],
+    ["27/1/1973", "Ký Hiệp định Paris về chấm dứt chiến tranh, lập lại hòa bình ở Việt Nam.", 72],
+    ["30/4/1975", "Đại thắng mùa Xuân, giải phóng miền Nam.", 75]
+  ],
+  [
+    ["1943", "Đề cương văn hóa Việt Nam đề ra dân tộc hóa, khoa học hóa và đại chúng hóa.", 65],
+    ["15–21/11/1975", "Hội nghị hiệp thương chính trị giữa hai đoàn đại biểu Bắc–Nam.", 2],
+    ["25/4/1976", "Tổng tuyển cử bầu Quốc hội chung của nước Việt Nam thống nhất.", 2],
+    ["24/6–3/7/1976", "Kỳ họp thứ nhất Quốc hội thống nhất, quyết định tên nước Cộng hòa xã hội chủ nghĩa Việt Nam.", 2],
+    ["12/1976", "Đại hội IV đổi tên Đảng Lao động Việt Nam thành Đảng Cộng sản Việt Nam.", 5],
+    ["20/9/1977", "Việt Nam gia nhập Liên Hợp Quốc.", 105],
+    ["3/1982", "Đại hội V xác định nông nghiệp là mặt trận hàng đầu.", 6],
+    ["12/1986", "Đại hội VI đề ra đường lối Đổi mới.", 20],
+    ["3/1989", "Hội nghị Trung ương 6 khóa VI sử dụng khái niệm hệ thống chính trị.", 36],
+    ["10/1990", "Thiết lập quan hệ ngoại giao với Cộng đồng châu Âu.", 106],
+    ["6/1991", "Đại hội VII thông qua Cương lĩnh xây dựng đất nước trong thời kỳ quá độ lên chủ nghĩa xã hội.", 49],
+    ["23/10/1991", "Ký Hiệp định Paris về Campuchia. Phân biệt với Hiệp định Paris về Việt Nam năm 1973.", 98],
+    ["7/1995", "Việt Nam và EU ký hiệp định khung.", 106],
+    ["28/7/1995", "Việt Nam gia nhập ASEAN.", 112],
+    ["6/1996", "Đại hội VIII nêu kinh tế hàng hóa nhiều thành phần vận hành theo cơ chế thị trường có sự quản lý của Nhà nước.", 23],
+    ["4/2001", "Đại hội IX xác định kinh tế thị trường định hướng xã hội chủ nghĩa là mô hình kinh tế tổng quát.", 23],
+    ["2006", "Việt Nam đăng cai APEC.", 108],
+    ["11/1/2007", "Việt Nam gia nhập WTO.", 103],
+    ["2011", "Cương lĩnh được bổ sung, phát triển, nêu tám đặc trưng xã hội chủ nghĩa.", 49]
+  ]
+];
+
 const tree = document.querySelector("#tree");
 const search = document.querySelector("#search");
 const status = document.querySelector("#status");
@@ -471,6 +568,9 @@ const study = document.querySelector("#study");
 const studyView = document.querySelector("#study-view");
 const treeView = document.querySelector("#tree-view");
 const fullView = document.querySelector("#full-view");
+const datesView = document.querySelector("#dates-view");
+const dates = document.querySelector("#dates");
+const datesSearch = document.querySelector("#dates-search");
 const fullReader = document.querySelector("#full-reader");
 const readerSearch = document.querySelector("#reader-search");
 const readerResults = document.querySelector("#reader-results");
@@ -579,6 +679,10 @@ function selectChapter(index, topicIndex = 0) {
   renderSearch();
   renderStudy();
   if (currentView === "full") renderSlide();
+  if (currentView === "dates") {
+    datesSearch.value = "";
+    renderDates();
+  }
 }
 
 for (const moment of moments) {
@@ -586,6 +690,10 @@ for (const moment of moments) {
     const index = Number(moment.dataset.chapter);
     const topicIndex = Number(moment.dataset.topic ?? 0);
     selectChapter(index, topicIndex);
+    if (currentView === "dates") {
+      datesSearch.focus();
+      return;
+    }
     if (currentView === "full") {
       const timelinePages = {"1930": 38, "1945": 3, "1975": 2, "1986": 20};
       openFullSlide(index, timelinePages[moment.querySelector("strong").textContent]);
@@ -641,10 +749,34 @@ function setView(view) {
   study.hidden = view !== "study";
   document.querySelector("#tree-view-content").hidden = view !== "tree";
   fullReader.hidden = view !== "full";
+  dates.hidden = view !== "dates";
   studyView.setAttribute("aria-pressed", String(view === "study"));
   treeView.setAttribute("aria-pressed", String(view === "tree"));
   fullView.setAttribute("aria-pressed", String(view === "full"));
+  datesView.setAttribute("aria-pressed", String(view === "dates"));
   if (view === "full") renderSlide();
+  if (view === "dates") renderDates();
+}
+
+function renderDates() {
+  const query = normalize(datesSearch.value.trim());
+  const terms = query.split(/\s+/).filter(Boolean);
+  const list = document.querySelector("#dates-list");
+  list.replaceChildren();
+  for (const [index, entries] of milestones.entries()) {
+    if (!query && index !== activeChapter) continue;
+    for (const [date, event, page] of entries) {
+      const searchable = normalize([date, event, chapters[index].label].join(" "));
+      if (!terms.every(term => searchable.includes(term))) continue;
+      const row = element("li", "date-row");
+      const sourceLabel = (query ? "Ch. " + index + " · " : "") + "Slide " + page;
+      row.append(element("b", "", date), element("span", "", event), fullSlideShortcut(index, String(page), sourceLabel));
+      list.append(row);
+    }
+  }
+  document.querySelector("#dates-status").textContent = list.childElementCount
+    ? `${query ? "Kết quả tất cả chương" : chapters[activeChapter].label} · ${list.childElementCount} mốc`
+    : query ? "Không tìm thấy mốc phù hợp." : "Nhập môn tập trung vào phương pháp. Chọn Chương 1, 2 hoặc 3 để xem mốc.";
 }
 
 function updateProgress() {
@@ -862,6 +994,8 @@ slideImage.addEventListener("error", () => {
 studyView.addEventListener("click", () => setView("study"));
 treeView.addEventListener("click", () => setView("tree"));
 fullView.addEventListener("click", () => setView("full"));
+datesView.addEventListener("click", () => setView("dates"));
+datesSearch.addEventListener("input", renderDates);
 document.querySelector("#start-quiz").addEventListener("click", showQuiz);
 retry.addEventListener("click", showQuiz);
 document.querySelector("#read-again").addEventListener("click", () => {
