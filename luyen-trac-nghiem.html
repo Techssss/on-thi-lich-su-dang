@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luyện trắc nghiệm Lịch sử Đảng</title>
+<style>
+  :root{color-scheme:light;--ink:#222139;--muted:#55516b;--paper:#fffdf7;--base:#f5f1e8;--purple:#33297e;--soft:#eee9ff;--amber:#ffdf90;--line:#d9d2e2;--display:"Palatino Linotype",Cambria,"Times New Roman",serif}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--base);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+  main{max-width:760px;margin:auto;padding:clamp(13px,4vw,27px) clamp(13px,4vw,25px) 38px}
+  .back{display:inline-block;color:var(--purple);font-weight:650;text-underline-offset:3px;margin-bottom:10px}
+  header{background:var(--purple);color:white;border-radius:15px 15px 0 0;padding:clamp(16px,5vw,30px)}
+  h1{font:400 clamp(2rem,6vw,3.45rem)/1.04 var(--display);margin:0 0 6px;letter-spacing:-.03em}
+  header p{margin:0;color:#ece7ff}
+  #total{color:var(--amber);font-weight:750}
+  .panel{background:var(--paper);border:1px solid var(--line);border-top:0;border-radius:0 0 15px 15px;padding:clamp(14px,4.5vw,28px)}
+  h2{font-size:1.13rem;line-height:1.45;margin:0 0 12px;text-wrap:pretty}
+  form{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  form label{min-width:0;font-size:.89rem;font-weight:650}
+  select,button{font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);padding:8px 11px;min-height:44px}
+  select{display:block;width:100%;margin-top:3px}
+  button{cursor:pointer;font-weight:640}
+  button:disabled{cursor:default;opacity:.65}
+  button:hover:not(:disabled){background:var(--soft)}
+  .primary{background:var(--purple);border-color:var(--purple);color:white;font-weight:700}
+  .primary:hover:not(:disabled){background:#211c5d}
+  :focus-visible{outline:2px solid #674dba;outline-offset:3px}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  form .actions{grid-column:1/-1;margin-top:6px}
+  .muted{color:var(--muted)}
+  #setup-note{font-size:.89rem;margin-bottom:0}
+  .meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:.88rem}
+  progress{appearance:none;display:block;width:100%;height:7px;margin:8px 0 16px;border:0;border-radius:10px;background:var(--soft);accent-color:var(--purple)}
+  progress::-webkit-progress-bar{border-radius:10px;background:var(--soft)}
+  progress::-webkit-progress-value{border-radius:10px;background:var(--purple)}
+  .question-options{display:grid;gap:8px}
+  .option{text-align:left;display:grid;grid-template-columns:1.6ch minmax(0,1fr);gap:10px;width:100%;font-size:.96rem;font-weight:500}
+  .option b{color:var(--purple)}
+  .option:disabled{opacity:1}
+  .option.correct{background:#eaf4e2;color:#22441c;border-color:#6a8a5c}
+  .option.wrong{background:#fae8e5;color:#782b38;border-color:#a8595c}
+  .feedback{margin:13px 0;padding:12px;border-radius:9px;background:var(--soft)}
+  .feedback p{margin:3px 0 7px}
+  .references{display:flex;gap:6px 12px;flex-wrap:wrap}
+  .references a{color:var(--purple);text-underline-offset:3px;font-size:.88rem}
+  #run .actions{margin-top:12px}
+  #result h2{font:400 2rem/1.12 var(--display)}
+  #result p{margin:0 0 13px}
+  @media(max-width:530px){form{grid-template-columns:1fr 1fr}form label:first-child{grid-column:1/-1}}
+</style>
+<main>
+  <a class="back" href="on-thi-lich-su-dang.html">Về trang ôn thi</a>
+  <header>
+    <h1>Luyện trắc nghiệm</h1>
+    <p><span id="total"></span> câu có lời giải và slide đối chiếu.</p>
+  </header>
+  <section class="panel" id="setup" aria-label="Chọn đề">
+    <h2 id="setup-title" tabindex="-1">Chọn lượt luyện</h2>
+    <form id="settings">
+      <label>Chương<select id="chapter"><option value="all">Tất cả chương</option><option value="0">Nhập môn</option><option value="1">Chương 1 · Thành lập Đảng</option><option value="2">Chương 2 · Hai cuộc kháng chiến</option><option value="3">Chương 3 · Đổi mới</option></select></label>
+      <label>Dạng câu<select id="kind"><option value="all">Trộn tất cả</option><option value="concept">Hiểu bài</option><option value="date">Mốc ngày tháng</option><option value="order">Xếp trình tự</option></select></label>
+      <label>Số câu<select id="length"><option>10</option><option selected>20</option><option>40</option><option value="all">Tất cả</option></select></label>
+      <div class="actions">
+        <button class="primary" id="start" type="submit">Bắt đầu</button>
+        <button id="retry-saved" type="button">Ôn câu từng sai</button>
+      </div>
+    </form>
+    <p id="setup-note" class="muted" role="status"></p>
+  </section>
+  <section class="panel" id="run" aria-label="Làm câu hỏi" hidden>
+    <div class="meta"><span id="position"></span><span id="score"></span></div>
+    <progress id="progress" aria-label="Tiến độ lượt luyện"></progress>
+    <h2 id="question" tabindex="-1"></h2>
+    <div class="question-options" id="options" aria-labelledby="question"></div>
+    <div class="feedback" id="feedback" hidden>
+      <div id="explanation" role="status"></div>
+      <div class="references" id="references" aria-label="Đối chiếu slide"></div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="next" type="button" hidden>Câu tiếp theo</button>
+      <button id="end" type="button">Kết thúc lượt</button>
+    </div>
+  </section>
+  <section class="panel" id="result" aria-label="Kết quả" hidden>
+    <h2 id="result-title" tabindex="-1"></h2>
+    <p id="result-summary"></p>
+    <div class="actions">
+      <button class="primary" id="retry-result" type="button">Làm lại câu sai</button>
+      <button id="new-round" type="button">Chọn đề mới</button>
+    </div>
+  </section>
+  <noscript>Bật JavaScript để làm trắc nghiệm offline.</noscript>
+</main>
+<script src="du-lieu-on-thi.js"></script>
+<script src="cau-hoi-luyen-de.js"></script>
+<script src="luyen-trac-nghiem.js"></script>
+</html>
