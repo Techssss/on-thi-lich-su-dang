@@ -56,7 +56,11 @@ sequenceQuestions.forEach(([chapter, events], index) => {
   ));
 });
 
-const bank = new Map(questions.map(question => [question.id, question]));
+const pastQuestions = pastExam.map(([number, chapter, pages, prompt, choices, correct, explanation, source]) => ({
+  ...card("past-" + number, chapter, "past", prompt, choices, explanation, pages),
+  number, correctChoice: choices[correct], source,
+}));
+const bank = new Map([...questions, ...pastQuestions].map(question => [question.id, question]));
 let missed;
 try {
   missed = new Set(JSON.parse(localStorage.getItem("lsd-luyen-de-sai-v1") || "[]").filter(id => bank.has(id)));
@@ -129,7 +133,8 @@ function start(items) {
 function showQuestion() {
   const item = round[index];
   locked = false;
-  byId("position").textContent = `${chapterNames[item.chapter]} · Câu ${index + 1}/${round.length}`;
+  const label = item.kind === "past" ? "Đề năm ngoái · Câu gốc " + item.number : chapterNames[item.chapter];
+  byId("position").textContent = `${label} · ${index + 1}/${round.length}`;
   byId("score").textContent = `Đúng ${score}/${answered}`;
   byId("progress").value = answered;
   const [prompt, ...lines] = item.prompt.split("\n");
@@ -139,7 +144,8 @@ function showQuestion() {
   options.replaceChildren();
   feedback.hidden = true;
   next.hidden = true;
-  for (const [choiceIndex, choice] of shuffle(item.choices).entries()) {
+  const displayed = item.kind === "past" ? item.choices : shuffle(item.choices);
+  for (const [choiceIndex, choice] of displayed.entries()) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "option";
@@ -158,7 +164,8 @@ function answer(item, choice, selected) {
   if (locked) return;
   locked = true;
   answered++;
-  const correct = choice === item.choices[0];
+  const correctChoice = item.correctChoice ?? item.choices[0];
+  const correct = choice === correctChoice;
   if (correct) {
     score++;
     missed.delete(item.id);
@@ -169,12 +176,12 @@ function answer(item, choice, selected) {
   try { localStorage.setItem("lsd-luyen-de-sai-v1", JSON.stringify([...missed])); } catch { /* Lượt hiện tại vẫn hoạt động offline. */ }
   for (const option of options.children) {
     option.disabled = true;
-    if (option.lastElementChild.textContent === item.choices[0]) option.classList.add("correct");
+    if (option.lastElementChild.textContent === correctChoice) option.classList.add("correct");
   }
   if (!correct) selected.classList.add("wrong");
   const explanation = byId("explanation");
   const verdict = document.createElement("strong");
-  verdict.textContent = correct ? "Đúng rồi." : "Chưa đúng. Đáp án đúng là " + item.choices[0];
+  verdict.textContent = correct ? "Đúng rồi." : "Chưa đúng. Đáp án đúng là " + correctChoice;
   const reason = document.createElement("p");
   reason.textContent = item.explanation;
   explanation.replaceChildren(verdict, reason);
@@ -184,6 +191,13 @@ function answer(item, choice, selected) {
     const link = document.createElement("a");
     link.href = `on-thi-lich-su-dang.html#slide=${item.chapter},${page}`;
     link.textContent = "Xem slide " + page;
+    link.target = "_blank";
+    link.rel = "noopener";
+    references.append(link);
+  }
+  if (item.source) {
+    const link = document.createElement("a");
+    [link.textContent, link.href] = item.source;
     link.target = "_blank";
     link.rel = "noopener";
     references.append(link);
@@ -207,6 +221,9 @@ function showResult() {
 }
 
 byId("total").textContent = questions.length;
+byId("past-total").textContent = pastQuestions.length;
+byId("start-past").textContent = `Làm ${pastQuestions.length} câu đề năm ngoái`;
+byId("start-past").addEventListener("click", () => start(pastQuestions));
 byId("settings").addEventListener("submit", event => {
   event.preventDefault();
   const choices = shuffle(pool());

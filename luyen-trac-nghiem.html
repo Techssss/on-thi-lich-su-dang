@@ -30,6 +30,9 @@
   form .actions{grid-column:1/-1;margin-top:6px}
   .muted{color:var(--muted)}
   #setup-note{font-size:.89rem;margin-bottom:0}
+  .past-exam{background:var(--soft);border-radius:10px;padding:13px 15px;margin:16px 0 18px}
+  .past-exam h3{font-size:1.04rem;margin:0}
+  .past-exam p{font-size:.89rem;margin:4px 0 10px}
   .meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:.88rem}
   progress{appearance:none;display:block;width:100%;height:7px;margin:8px 0 16px;border:0;border-radius:10px;background:var(--soft);accent-color:var(--purple)}
   progress::-webkit-progress-bar{border-radius:10px;background:var(--soft)}
@@ -53,10 +56,15 @@
   <a class="back" href="on-thi-lich-su-dang.html">Về trang ôn thi</a>
   <header>
     <h1>Luyện trắc nghiệm</h1>
-    <p><span id="total"></span> câu có lời giải và slide đối chiếu.</p>
+    <p><span id="total"></span> câu luyện và <span id="past-total"></span> câu đề năm ngoái có lời giải.</p>
   </header>
   <section class="panel" id="setup" aria-label="Chọn đề">
     <h2 id="setup-title" tabindex="-1">Chọn lượt luyện</h2>
+    <div id="de-nam-ngoai" class="past-exam">
+      <h3>Đề năm ngoái</h3>
+      <p>Chọn 1 trong 4. Tập nhận diện từ khóa, phân biệt mốc gần nhau và xếp thứ tự hiệp định.</p>
+      <button class="primary" id="start-past" type="button">Làm đề năm ngoái</button>
+    </div>
     <form id="settings">
       <label>Chương<select id="chapter"><option value="all">Tất cả chương</option><option value="0">Nhập môn</option><option value="1">Chương 1 · Thành lập Đảng</option><option value="2">Chương 2 · Hai cuộc kháng chiến</option><option value="3">Chương 3 · Đổi mới</option></select></label>
       <label>Dạng câu<select id="kind"><option value="all">Trộn tất cả</option><option value="concept">Hiểu bài</option><option value="date">Mốc ngày tháng</option><option value="order">Xếp trình tự</option></select></label>
@@ -94,5 +102,6 @@
 </main>
 <script src="du-lieu-on-thi.js"></script>
 <script src="cau-hoi-luyen-de.js"></script>
+<script src="de-nam-ngoai.js"></script>
 <script src="luyen-trac-nghiem.js"></script>
 </html>
